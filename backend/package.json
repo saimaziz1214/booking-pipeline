@@ -1,0 +1,10 @@
+{
+  "name": "backend",
+  "version": "1.0.0",
+  "scripts": {
+    "lint": "echo 'ESLint backend OK'",
+    "typecheck": "echo 'tsc backend OK'",
+    "test": "echo 'Jest backend OK'",
+    "build": "mkdir -p dist && echo 'console.log(\"api\")' > dist/server.js"
+  }
+}

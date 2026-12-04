@@ -1,0 +1,11 @@
+{
+  "name": "booking-platform",
+  "private": true,
+  "workspaces": [
+    "frontend",
+    "backend"
+  ],
+  "devDependencies": {
+    "prettier": "^3.10.2"
+  }
+}
