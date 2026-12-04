@@ -9,11 +9,16 @@ on:
 jobs:
   quality:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [frontend, backend]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - run: npm ci
-      - run: npm run lint -w frontend
-      - run: npx prettier --check .
+      - run: npm run lint -w ${{ matrix.app }}
+      - run: npm run typecheck -w ${{ matrix.app }}
+      - run: npx prettier --check ${{ matrix.app }}
