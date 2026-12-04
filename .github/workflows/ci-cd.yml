@@ -81,3 +81,28 @@ jobs:
           path: ${{ matrix.app }}/dist
           if-no-files-found: error
           retention-days: 7
+
+  deploy:
+    needs: [quality, test-frontend, test-backend, build]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Download frontend build
+        uses: actions/download-artifact@v4
+        with:
+          name: dist-frontend
+          path: dist-frontend
+      - name: Show what will be deployed
+        run: ls -R dist-frontend
+      - name: Deploy (simulated)
+        env:
+          DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
+        run: |
+          echo "Deploying version ${{ github.sha }} to production"
+          echo "Token is set: ${DEPLOY_TOKEN:+yes}"
+      - name: Smoke test (simulated)
+        run: echo "curl --fail https://booking.example.com/health"
+      - name: Roll back on failure
+        if: failure()
+        run: echo "Deployment failed, rolling back to the previous version"
