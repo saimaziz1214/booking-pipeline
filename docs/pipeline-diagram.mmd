@@ -1,0 +1,19 @@
+flowchart LR
+    trigger(["Trigger<br/>PR to main / push to main / manual"])
+
+    subgraph S1["Stage 1 - checks, run in parallel"]
+        direction TB
+        qf["Quality (frontend)<br/>ESLint, Prettier, tsc"]
+        qb["Quality (backend)<br/>ESLint, Prettier, tsc"]
+        tf["Tests (frontend)<br/>Jest"]
+        tb["Tests (backend)<br/>Jest + PostgreSQL"]
+        bf["Build (frontend)<br/>artifact dist-frontend"]
+        bb["Build (backend)<br/>artifact dist-backend"]
+    end
+
+    pr(["PR: stops here<br/>all green = merge allowed"])
+    deploy["Deploy to production<br/>main only, needs approval<br/>deploy, smoke test, rollback"]
+
+    trigger --> S1
+    S1 -.->|pull_request| pr
+    S1 -->|"needs: all pass + main"| deploy
