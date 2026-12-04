@@ -2,7 +2,7 @@
   "name": "frontend",
   "version": "1.0.0",
   "scripts": {
-    "lint": "echo 'ESLint frontend OK'",
+    "lint": "echo ESLint found 3 errors && exit 1",
     "typecheck": "echo 'tsc frontend OK'",
     "test": "echo 'Jest frontend OK'",
     "build": "mkdir -p dist && echo '<h1>Booking</h1>' > dist/index.html"
