@@ -61,3 +61,23 @@ jobs:
       - name: Check database is reachable
         run: pg_isready -h localhost -p 5432
       - run: npm test -w backend
+
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        app: [frontend, backend]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build -w ${{ matrix.app }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist-${{ matrix.app }}
+          path: ${{ matrix.app }}/dist
+          if-no-files-found: error
+          retention-days: 7
