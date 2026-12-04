@@ -5,10 +5,20 @@ on:
     branches: [main]
   push:
     branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
 
 jobs:
   quality:
+    name: Quality (${{ matrix.app }})
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
@@ -25,7 +35,9 @@ jobs:
       - run: npx prettier --check ${{ matrix.app }}
 
   test-frontend:
+    name: Tests (frontend)
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -36,7 +48,9 @@ jobs:
       - run: npm test -w frontend
 
   test-backend:
+    name: Tests (backend + PostgreSQL)
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     services:
       postgres:
         image: postgres:16
@@ -63,7 +77,9 @@ jobs:
       - run: npm test -w backend
 
   build:
+    name: Build (${{ matrix.app }})
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     strategy:
       matrix:
         app: [frontend, backend]
@@ -83,10 +99,17 @@ jobs:
           retention-days: 7
 
   deploy:
+    name: Deploy to production
     needs: [quality, test-frontend, test-backend, build]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    environment: production
+    timeout-minutes: 15
+    environment:
+      name: production
+      url: https://booking.example.com
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
     steps:
       - name: Download frontend build
         uses: actions/download-artifact@v4
